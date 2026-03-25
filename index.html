@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eljay Capital — MCA Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080a0e;
+  --surface: #0e1117;
+  --card: #111520;
+  --border: #1c2030;
+  --green: #00ff88;
+  --red: #ff3b5c;
+  --gold: #ffb800;
+  --blue: #4488ff;
+  --text: #e2e8f0;
+  --muted: #4a5568;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated grid bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(rgba(0,255,136,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px; position: relative; z-index: 1; }
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.logo { display: flex; align-items: center; gap: 14px; }
+.logo-mark {
+  width: 48px; height: 48px;
+  background: var(--green);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 20px; color: #000;
+}
+.logo-text h1 { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; color: var(--text); }
+.logo-text p { font-size: 11px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 2px; }
+
+.status-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,255,136,0.06);
+  border: 1px solid rgba(0,255,136,0.2);
+  padding: 8px 16px; border-radius: 4px;
+  font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+}
+.status-pill.disconnected { background: rgba(255,59,92,0.06); border-color: rgba(255,59,92,0.2); color: var(--red); }
+.status-pill.connected { color: var(--green); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* Config Panel */
+.config-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px;
+  margin-bottom: 28px;
+  position: relative;
+}
+.config-panel::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--green), var(--blue), transparent);
+}
+.config-title {
+  font-family: var(--font-display);
+  font-size: 16px; letter-spacing: 3px;
+  color: var(--green); margin-bottom: 20px;
+}
+.config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.config-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+.field label {
+  display: block; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.field input, .field select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  transition: border-color .2s;
+}
+.field input:focus, .field select:focus { border-color: var(--green); }
+.field input::placeholder { color: var(--muted); }
+
+.btn-connect {
+  width: 100%; margin-top: 20px;
+  background: var(--green); color: #000;
+  border: none; border-radius: 4px;
+  padding: 14px;
+  font-family: var(--font-display);
+  font-size: 18px; letter-spacing: 3px;
+  cursor: pointer; transition: all .2s;
+}
+.btn-connect:hover { opacity: .9; transform: translateY(-1px); }
+.btn-connect:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+.msg { padding: 10px 14px; border-radius: 4px; font-size: 12px; margin-top: 14px; display: none; }
+.msg.ok { background: rgba(0,255,136,.06); border: 1px solid rgba(0,255,136,.2); color: var(--green); display: block; }
+.msg.err { background: rgba(255,59,92,.06); border: 1px solid rgba(255,59,92,.2); color: var(--red); display: block; }
+.msg.wait { background: rgba(255,184,0,.06); border: 1px solid rgba(255,184,0,.2); color: var(--gold); display: block; }
+
+/* Stats */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 20px;
+  position: relative; overflow: hidden;
+}
+.stat::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: var(--accent-color, var(--green));
+  opacity: .4;
+}
+.stat-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.stat-value { font-family: var(--font-display); font-size: 26px; letter-spacing: 1px; }
+.stat-value.green { color: var(--green); }
+.stat-value.red { color: var(--red); }
+.stat-value.gold { color: var(--gold); }
+.stat-value.blue { color: var(--blue); }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.tab {
+  padding: 10px 20px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  background: transparent; border: none; color: var(--muted);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  font-family: var(--font-mono); transition: all .2s;
+}
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+.tab:hover { color: var(--text); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  text-align: left; font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted);
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td { padding: 11px 12px; border-bottom: 1px solid rgba(28,32,48,.6); }
+tr:hover td { background: rgba(255,255,255,.012); }
+tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 3px;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600;
+}
+.badge-match { background: rgba(0,255,136,.1); color: var(--green); }
+.badge-mismatch { background: rgba(255,184,0,.1); color: var(--gold); }
+.badge-missing { background: rgba(255,59,92,.1); color: var(--red); }
+.badge-active { background: rgba(68,136,255,.1); color: var(--blue); }
+.badge-closed { background: rgba(74,85,104,.2); color: var(--muted); }
+
+.diff-pos { color: var(--green); }
+.diff-neg { color: var(--red); }
+
+.empty { text-align: center; padding: 48px; color: var(--muted); font-size: 12px; }
+
+/* Compare panel */
+.compare-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+}
+.compare-title { font-family: var(--font-display); font-size: 18px; letter-spacing: 2px; color: var(--text); }
+.btn-sm {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); padding: 6px 14px; border-radius: 4px;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  font-family: var(--font-mono); cursor: pointer; transition: all .2s;
+}
+.btn-sm:hover { color: var(--text); border-color: var(--text); }
+.btn-sm.green { border-color: var(--green); color: var(--green); }
+.btn-sm.green:hover { background: rgba(0,255,136,.08); }
+
+.investor-select {
+  display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.inv-btn {
+  padding: 8px 18px; border-radius: 4px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-family: var(--font-mono);
+  font-size: 11px; cursor: pointer; transition: all .2s;
+}
+.inv-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(255,184,0,.06); }
+.inv-btn:hover { color: var(--text); border-color: var(--text); }
+
+/* Progress spinner */
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(0,0,0,.15); border-top-color: #000;
+  border-radius: 50%; animation: spin .6s linear infinite;
+  vertical-align: middle; margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Sheet panel */
+.sheet-config {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 16px; margin-bottom: 16px;
+}
+.sheet-config-title { font-size: 11px; color: var(--gold); letter-spacing: 1px; margin-bottom: 12px; }
+
+/* Summary bar */
+.summary-bar {
+  display: flex; gap: 24px; align-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px 20px; margin-bottom: 20px;
+  font-size: 12px;
+}
+.summary-item { display: flex; flex-direction: column; gap: 4px; }
+.summary-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.summary-val { font-family: var(--font-display); font-size: 18px; }
+
+.filter-row { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+.filter-input {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 4px; padding: 8px 12px; color: var(--text);
+  font-family: var(--font-mono); font-size: 11px; outline: none;
+  width: 220px;
+}
+.filter-input:focus { border-color: var(--green); }
+.filter-btn {
+  padding: 8px 14px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted);
+  font-family: var(--font-mono); font-size: 10px; cursor: pointer;
+  letter-spacing: 1px; transition: all .2s;
+}
+.filter-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(255,184,0,.06); }
+
+@media(max-width:700px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .config-grid, .config-grid-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">EJ</div>
+      <div class="logo-text">
+        <h1>ELJAY CAPITAL</h1>
+        <p>MCA Intelligence Dashboard</p>
+      </div>
+    </div>
+    <div id="statusPill" class="status-pill disconnected">
+      <span class="dot"></span> Not Connected
+    </div>
+  </header>
+
+  <!-- CONFIG -->
+  <div class="config-panel" id="configPanel">
+    <div class="config-title">⚡ CONNECT YOUR SYSTEMS</div>
+    <div class="config-grid">
+      <div class="field">
+        <label>MCA Track API Key (Bearer)</label>
+        <input type="text" id="apiKey" placeholder="Bearer 4lFq..." value="Bearer 4lFqGWz56nACgQERNiywii2m8IaQQuuLxR0DsjlOZz0t" />
+      </div>
+      <div class="field">
+        <label>Funder Key</label>
+        <input type="text" id="funderKey" placeholder="naJH..." value="naJHreNQKYNSkb4rcu3NZULxw9ohPYGqTomcNXc7qzMt" />
+      </div>
+    </div>
+    <div class="config-grid" style="margin-top:14px">
+      <div class="field">
+        <label>MCA Track Base URL</label>
+        <select id="mcaUrl">
+          <option value="https://staging.mcatrack.com">Staging — staging.mcatrack.com</option>
+          <option value="https://www.mcatrack.com">Production — mcatrack.com</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Google OAuth Client ID</label>
+        <input type="text" id="oauthClient" placeholder="...googleusercontent.com" value="601062832788-eplc224u6ljr7dtg2jei9b327o2cvk2f.apps.googleusercontent.com" />
+      </div>
+    </div>
+    <button class="btn-connect" id="connectBtn" onclick="connectAll()">CONNECT BOTH SYSTEMS</button>
+    <div id="connectMsg" class="msg"></div>
+  </div>
+
+  <!-- STATS (hidden until connected) -->
+  <div id="statsSection" style="display:none">
+    <div class="stats-row">
+      <div class="stat" style="--accent-color:var(--green)">
+        <div class="stat-label">Total Deals (MCA)</div>
+        <div class="stat-value green" id="statDeals">—</div>
+      </div>
+      <div class="stat" style="--accent-color:var(--blue)">
+        <div class="stat-label">Active Deals</div>
+        <div class="stat-value blue" id="statActive">—</div>
+      </div>
+      <div class="stat" style="--accent-color:var(--gold)">
+        <div class="stat-label">Total Funded</div>
+        <div class="stat-value gold" id="statFunded">—</div>
+      </div>
+      <div class="stat" style="--accent-color:var(--red)">
+        <div class="stat-label">Reconcile Gap</div>
+        <div class="stat-value red" id="statGap">—</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('deals')">Deals</button>
+      <button class="tab" onclick="showTab('compare')">Reconcile</button>
+      <button class="tab" onclick="showTab('investors')">Investors</button>
+      <button class="tab" onclick="showTab('wallet')">Wallet Entry</button>
+    </div>
+
+    <!-- TAB: DEALS -->
+    <div class="tab-content active" id="tab-deals">
+      <div class="compare-header">
+        <div class="compare-title">MCA TRACK DEALS</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="loadDeals()">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <input class="filter-input" id="dealSearch" placeholder="Search deal name..." oninput="filterDeals()" />
+        <button class="filter-btn" id="f-all" onclick="setFilter('all')" style="border-color:var(--blue);color:var(--blue)">All</button>
+        <button class="filter-btn" id="f-active" onclick="setFilter('active')">Active</button>
+        <button class="filter-btn" id="f-closed" onclick="setFilter('closed')">Closed</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Merchant / Deal</th>
+              <th>Status</th>
+              <th>Start Date</th>
+              <th style="text-align:right">Advance Amt</th>
+              <th style="text-align:right">My Funded</th>
+              <th style="text-align:right">My Paid</th>
+              <th style="text-align:right">My Balance</th>
+            </tr>
+          </thead>
+          <tbody id="dealsBody">
+            <tr><td colspan="7" class="empty">Connect to load deals</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: RECONCILE -->
+    <div class="tab-content" id="tab-compare">
+      <div class="compare-header">
+        <div class="compare-title">RECONCILE: MCA vs GOOGLE SHEETS</div>
+        <button class="btn-sm green" onclick="runReconcile()">▶ Run Reconcile</button>
+      </div>
+
+      <div class="investor-select" id="investorSelect">
+        <div style="font-size:11px;color:var(--muted);align-self:center">Select investor sheet:</div>
+      </div>
+
+      <div class="sheet-config">
+        <div class="sheet-config-title">GOOGLE SHEET CONFIG</div>
+        <div class="config-grid">
+          <div class="field">
+            <label>Sheet ID</label>
+            <input type="text" id="reconSheetId" placeholder="Paste Sheet ID..." />
+          </div>
+          <div class="field">
+            <label>Tab Name</label>
+            <input type="text" id="reconTabName" placeholder="e.g. Martin's Sheet" />
+          </div>
+        </div>
+      </div>
+
+      <div id="reconSummary" style="display:none">
+        <div class="summary-bar">
+          <div class="summary-item">
+            <span class="summary-label">MCA Track Total</span>
+            <span class="summary-val gold" id="reconMCA">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Google Sheet Total</span>
+            <span class="summary-val blue" id="reconSheet">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Difference</span>
+            <span class="summary-val" id="reconDiff">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Matches</span>
+            <span class="summary-val green" id="reconMatches">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Mismatches</span>
+            <span class="summary-val red" id="reconMismatches">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <button class="filter-btn active" id="rf-all" onclick="setReconFilter('all')">All</button>
+        <button class="filter-btn" id="rf-mismatch" onclick="setReconFilter('mismatch')">⚠ Mismatches</button>
+        <button class="filter-btn" id="rf-missing" onclick="setReconFilter('missing')">✗ Missing</button>
+        <button class="filter-btn" id="rf-match" onclick="setReconFilter('match')">✓ Matches</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Deal Name</th>
+              <th style="text-align:right">Google Sheet</th>
+              <th style="text-align:right">MCA Track</th>
+              <th style="text-align:right">Difference</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="reconBody">
+            <tr><td colspan="5" class="empty">Run reconcile to compare your sheets</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: INVESTORS -->
+    <div class="tab-content" id="tab-investors">
+      <div class="compare-header">
+        <div class="compare-title">INVESTOR WALLETS</div>
+        <button class="btn-sm" onclick="loadInvestors()">↻ Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Investor</th>
+              <th style="text-align:right">Total Credits</th>
+              <th style="text-align:right">Total Debits</th>
+              <th style="text-align:right">Balance</th>
+              <th>Sheet Connected</th>
+            </tr>
+          </thead>
+          <tbody id="investorsBody">
+            <tr><td colspan="5" class="empty">Connect to load investor data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: WALLET ENTRY -->
+    <div class="tab-content" id="tab-wallet">
+      <div class="compare-header">
+        <div class="compare-title">ADD TRANSACTION TO GOOGLE SHEET</div>
+      </div>
+      <div class="config-panel" style="margin-bottom:20px">
+        <div class="config-grid">
+          <div class="field">
+            <label>Google Sheet ID</label>
+            <input type="text" id="walletSheetId" placeholder="Sheet ID..." />
+          </div>
+          <div class="field">
+            <label>Tab Name</label>
+            <input type="text" id="walletTabName" placeholder="e.g. Optimum" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+          <button style="padding:12px;background:rgba(255,59,92,.1);border:1px solid var(--red);color:var(--red);border-radius:4px;font-family:var(--font-mono);font-size:12px;cursor:pointer;letter-spacing:1px" id="typeDebit" onclick="setWalletType('debit')">↗ DEBIT / SYNDICATION</button>
+          <button style="padding:12px;background:rgba(0,255,136,.08);border:1px solid var(--green);color:var(--green);border-radius:4px;font-family:var(--font-mono);font-size:12px;cursor:pointer;letter-spacing:1px" id="typeCredit" onclick="setWalletType('credit')">↙ CREDIT / DEPOSIT</button>
+        </div>
+        <div class="config-grid" style="margin-top:14px">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="walletDate" />
+          </div>
+          <div class="field">
+            <label>Type</label>
+            <select id="walletType">
+              <option>Deposit</option>
+              <option>Syndication</option>
+              <option>Commission</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Description</label>
+          <input type="text" id="walletDesc" placeholder="e.g. Syndication Deal - ABC Merchant" />
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Amount ($)</label>
+          <input type="number" id="walletAmt" placeholder="0.00" step="0.01" min="0" oninput="updateWalletPreview()" />
+        </div>
+        <div id="walletPreview" style="font-size:11px;color:var(--muted);margin-top:10px;display:none"></div>
+        <button class="btn-connect" style="margin-top:16px" id="walletBtn" onclick="submitWalletTx()">ADD TO SHEET</button>
+        <div id="walletMsg" class="msg"></div>
+      </div>
+    </div>
+
+  </div><!-- /statsSection -->
+</div><!-- /wrap -->
+
+<script>
+// ── STATE ─────────────────────────────────────────────
+let mcaBaseUrl = 'https://staging.mcatrack.com';
+let apiKey = '';
+let funderKey = '';
+let mcaDeals = [];
+let dealFilter = 'all';
+let reconFilter = 'all';
+let reconData = [];
+let walletTxType = 'debit';
+let walletBalance = 0;
+let walletNextRow = 8;
+let tokenClient, gapiInited = false, gisInited = false;
+let googleConnected = false;
+
+// Preset investor sheets
+const INVESTORS = [
+  { name: 'Victor (Optimum)', sheetId: '1FSsQGlUQzOhAJMpu9MxGKmh0QtKP2jvqk_Re1ICO23Y', tab: 'Optimum', firstRow: 8 },
+  { name: "Martin's Sheet", sheetId: '1UHCNrXic7sb3TjKCwZew42u4Na4D4NuVV5GY0nK8MI0', tab: "Martin's Sheet", firstRow: 8 },
+  { name: "David's Sheet", sheetId: '', tab: "Sheet1", firstRow: 8 },
+];
+
+// ── GOOGLE API ─────────────────────────────────────────
+function gapiLoaded() {
+  gapi.load('client', async () => {
+    await gapi.client.init({ discoveryDocs: ['https://sheets.googleapis.com/$discovery/rest?version=v4'] });
+    gapiInited = true;
+  });
+}
+function gisLoaded() { gisInited = true; }
+
+function initGoogle(clientId) {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: 'https://www.googleapis.com/auth/spreadsheets',
+    callback: async (resp) => {
+      if (resp.error) { showMsg('connectMsg', 'err', '✗ Google auth failed: ' + resp.error); return; }
+      gapi.client.setToken({ access_token: resp.access_token });
+      googleConnected = true;
+      showMsg('connectMsg', 'ok', '✓ Google Sheets connected! Loading MCA data...');
+      await loadDeals();
+      loadInvestorButtons();
+    }
+  });
+  tokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+// ── CONNECT ────────────────────────────────────────────
+async function connectAll() {
+  apiKey     = document.getElementById('apiKey').value.trim();
+  funderKey  = document.getElementById('funderKey').value.trim();
+  mcaBaseUrl = document.getElementById('mcaUrl').value;
+  const clientId = document.getElementById('oauthClient').value.trim();
+
+  if (!apiKey || !funderKey) { showMsg('connectMsg', 'err', '✗ Enter both API keys'); return; }
+  if (!clientId) { showMsg('connectMsg', 'err', '✗ Enter Google OAuth Client ID'); return; }
+  if (!gapiInited) { showMsg('connectMsg', 'err', '✗ Google API still loading — wait a moment'); return; }
+
+  const btn = document.getElementById('connectBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>CONNECTING...';
+  showMsg('connectMsg', 'wait', '⏳ Testing MCA Track connection...');
+
+  // Test MCA API
+  try {
+    const res = await fetch(mcaBaseUrl + '/api/v2/reports/advances', {
+      headers: { 'Authorization': apiKey, 'funder-key': funderKey },
+      credentials: 'include'
+    });
+    if (!res.ok && res.status !== 200) throw new Error('Status ' + res.status);
+    showMsg('connectMsg', 'wait', '✓ MCA Track connected! Now authorizing Google...');
+    updateStatus(true);
+    document.getElementById('statsSection').style.display = 'block';
+    initGoogle(clientId);
+    // Set today's date on wallet
+    document.getElementById('walletDate').value = new Date().toISOString().split('T')[0];
+  } catch(e) {
+    showMsg('connectMsg', 'err', '✗ MCA Track connection failed: ' + e.message);
+    btn.disabled = false; btn.innerHTML = 'CONNECT BOTH SYSTEMS';
+  }
+  btn.disabled = false; btn.innerHTML = 'CONNECT BOTH SYSTEMS';
+}
+
+function updateStatus(connected) {
+  const pill = document.getElementById('statusPill');
+  if (connected) {
+    pill.className = 'status-pill connected';
+    pill.innerHTML = '<span class="dot"></span> MCA CONNECTED';
+  }
+}
+
+// ── LOAD DEALS ─────────────────────────────────────────
+async function loadDeals() {
+  try {
+    const res = await fetch(mcaBaseUrl + '/api/v2/reports/advances', {
+      headers: { 'Authorization': apiKey, 'funder-key': funderKey },
+      credentials: 'include'
+    });
+    const data = await res.json();
+    const arr = data?.data?.array || [];
+    mcaDeals = arr.filter(d => d.DBA && d.DBA !== 0);
+
+    document.getElementById('statDeals').textContent = mcaDeals.length || '—';
+    const active = mcaDeals.filter(d => String(d.Status).toLowerCase().includes('active'));
+    document.getElementById('statActive').textContent = active.length || '—';
+    const totalFunded = mcaDeals.reduce((s, d) => s + (parseFloat(d.My_Funded_Amount) || 0), 0);
+    document.getElementById('statFunded').textContent = totalFunded ? '$' + totalFunded.toLocaleString('en-US', {minimumFractionDigits:0}) : '—';
+
+    renderDeals();
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+function renderDeals() {
+  const tbody = document.getElementById('dealsBody');
+  const search = document.getElementById('dealSearch')?.value?.toLowerCase() || '';
+  let filtered = mcaDeals.filter(d => {
+    const name = String(d.DBA).toLowerCase();
+    if (search && !name.includes(search)) return false;
+    if (dealFilter === 'active') return String(d.Status).toLowerCase().includes('active');
+    if (dealFilter === 'closed') return !String(d.Status).toLowerCase().includes('active');
+    return true;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No deals found</td></tr>';
+    return;
+  }
+
+  const fmt = n => n ? '$' + parseFloat(n).toLocaleString('en-US', {minimumFractionDigits:2}) : '—';
+  tbody.innerHTML = filtered.map(d => {
+    const isActive = String(d.Status).toLowerCase().includes('active');
+    const bal = parseFloat(d.My_Net_Balance) || 0;
+    return `<tr>
+      <td style="font-weight:500">${d.DBA}</td>
+      <td><span class="badge ${isActive ? 'badge-active' : 'badge-closed'}">${d.Status || '—'}</span></td>
+      <td style="color:var(--muted);font-size:11px">${d.Start_Date || '—'}</td>
+      <td style="text-align:right">${fmt(d.Advance_Amount)}</td>
+      <td style="text-align:right;color:var(--gold)">${fmt(d.My_Funded_Amount)}</td>
+      <td style="text-align:right;color:var(--green)">${fmt(d.My_Paid)}</td>
+      <td style="text-align:right" class="${bal < 0 ? 'diff-neg' : 'diff-pos'}">${fmt(d.My_Net_Balance)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterDeals() { renderDeals(); }
+function setFilter(f) {
+  dealFilter = f;
+  ['all','active','closed'].forEach(x => {
+    document.getElementById('f-'+x)?.classList.toggle('active', x===f);
+  });
+  renderDeals();
+}
+
+// ── RECONCILE ──────────────────────────────────────────
+function loadInvestorButtons() {
+  const cont = document.getElementById('investorSelect');
+  INVESTORS.forEach((inv, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'inv-btn';
+    btn.textContent = inv.name;
+    btn.onclick = () => {
+      document.querySelectorAll('.inv-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('reconSheetId').value = inv.sheetId;
+      document.getElementById('reconTabName').value = inv.tab;
+      document.getElementById('walletSheetId').value = inv.sheetId;
+      document.getElementById('walletTabName').value = inv.tab;
+    };
+    cont.appendChild(btn);
+  });
+}
+
+async function runReconcile() {
+  const sheetId = document.getElementById('reconSheetId').value.trim();
+  const tabName = document.getElementById('reconTabName').value.trim();
+  if (!sheetId || !tabName) { alert('Enter a Sheet ID and Tab Name first'); return; }
+  if (!googleConnected) { alert('Connect Google Sheets first'); return; }
+
+  showMsg('connectMsg', 'wait', '⏳ Loading Google Sheet data...');
+
+  try {
+    // Load Google Sheet debits
+    const range = `${tabName}!A8:G600`;
+    const res = await gapi.client.sheets.spreadsheets.values.get({ spreadsheetId: sheetId, range });
+    const rows = (res.result.values || []).filter(r => r[0]);
+
+    // Build sheet totals by deal
+    const sheetByDeal = {};
+    rows.forEach(r => {
+      const desc = String(r[2] || '').trim();
+      const debit = parseFloat(String(r[4] || '').replace(/[$,]/g, '')) || 0;
+      if (debit > 0 && desc) {
+        const key = normalizeDeal(desc);
+        sheetByDeal[key] = (sheetByDeal[key] || 0) + debit;
+      }
+    });
+
+    // Build MCA totals by deal
+    const mcaByDeal = {};
+    mcaDeals.forEach(d => {
+      const key = normalizeDeal(String(d.DBA));
+      mcaByDeal[key] = (mcaByDeal[key] || 0) + (parseFloat(d.My_Funded_Amount) || 0);
+    });
+
+    // Compare
+    const allKeys = new Set([...Object.keys(sheetByDeal), ...Object.keys(mcaByDeal)]);
+    reconData = [];
+    allKeys.forEach(key => {
+      const sheetAmt = sheetByDeal[key] || 0;
+      const mcaAmt = mcaByDeal[key] || 0;
+      const diff = sheetAmt - mcaAmt;
+      let status = 'match';
+      if (sheetAmt === 0) status = 'missing-sheet';
+      else if (mcaAmt === 0) status = 'missing-mca';
+      else if (Math.abs(diff) >= 1) status = 'mismatch';
+      reconData.push({ deal: key, sheetAmt, mcaAmt, diff, status });
+    });
+
+    reconData.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+
+    // Update summary
+    const sheetTotal = Object.values(sheetByDeal).reduce((s, v) => s + v, 0);
+    const mcaTotal = Object.values(mcaByDeal).reduce((s, v) => s + v, 0);
+    const totalDiff = sheetTotal - mcaTotal;
+    const matches = reconData.filter(r => r.status === 'match').length;
+    const mismatches = reconData.filter(r => r.status !== 'match').length;
+
+    const fmt = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2});
+    document.getElementById('reconMCA').textContent = fmt(mcaTotal);
+    document.getElementById('reconSheet').textContent = fmt(sheetTotal);
+    const diffEl = document.getElementById('reconDiff');
+    diffEl.textContent = fmt(totalDiff);
+    diffEl.style.color = Math.abs(totalDiff) < 1 ? 'var(--green)' : totalDiff > 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('reconMatches').textContent = matches;
+    document.getElementById('reconMismatches').textContent = mismatches;
+    document.getElementById('reconSummary').style.display = 'block';
+    document.getElementById('statGap').textContent = fmt(totalDiff);
+
+    renderRecon();
+    showMsg('connectMsg', 'ok', `✓ Reconcile complete — ${matches} matches, ${mismatches} issues`);
+  } catch(e) {
+    console.error(e);
+    showMsg('connectMsg', 'err', '✗ Error: ' + (e.result?.error?.message || e.message));
+  }
+}
+
+function normalizeDeal(s) {
+  s = s.toUpperCase().trim();
+  ['SYNDICATION DEAL - ', 'COMMISSION DEAL - ', 'SYNDICATION DEAL -', 'COMMISSION DEAL -'].forEach(p => { s = s.replace(p, ''); });
+  const map = {
+    'FLETCHER HEATING': 'FLETCHER HEATING AND AIR',
+    'PERDUE JANITORIAL': 'PERDUE JANITORIAL SERVICES',
+    'DL SANDERS LLC': 'DL SANDERS', 'TWD WORLDWIDE LLC': 'TWD WORLDWIDE',
+    'RJ PICOLO': 'R J PICCOLO PROPERTIES', 'GRUDGES FLOWERS': 'GUDGERS FLOWERS',
+    'MUMMEY LAWN': 'MUMMY LAWN SERVICE', 'CARLOS': 'BEAUTIFUL YOU MEDICAL AESTHETICS',
+    'SHR PRECIOUS': 'SHR PRECIOUS METALS', 'SHR 1ST DEAL': 'SHR PRECIOUS METALS',
+    'SHR 2ND DEAL': 'SHR PRECIOUS METALS',
+  };
+  return map[s.trim()] || s.trim();
+}
+
+function setReconFilter(f) {
+  reconFilter = f;
+  ['all','mismatch','missing','match'].forEach(x => {
+    document.getElementById('rf-'+x)?.classList.toggle('active', x===f);
+  });
+  renderRecon();
+}
+
+function renderRecon() {
+  const tbody = document.getElementById('reconBody');
+  let filtered = reconData.filter(r => {
+    if (reconFilter === 'mismatch') return r.status === 'mismatch';
+    if (reconFilter === 'missing') return r.status.includes('missing');
+    if (reconFilter === 'match') return r.status === 'match';
+    return true;
+  });
+
+  if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No data</td></tr>'; return; }
+
+  const fmt = n => n ? '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2}) : '—';
+  tbody.innerHTML = filtered.map(r => {
+    const badge = r.status === 'match' ? '<span class="badge badge-match">✓ Match</span>'
+      : r.status === 'mismatch' ? '<span class="badge badge-mismatch">⚠ Mismatch</span>'
+      : r.status === 'missing-sheet' ? '<span class="badge badge-missing">✗ Not in Sheet</span>'
+      : '<span class="badge badge-missing">✗ Not in MCA</span>';
+    const diffClass = r.diff === 0 ? '' : r.diff > 0 ? 'diff-pos' : 'diff-neg';
+    return `<tr>
+      <td style="font-weight:500">${r.deal}</td>
+      <td style="text-align:right;color:var(--blue)">${r.sheetAmt ? fmt(r.sheetAmt) : '—'}</td>
+      <td style="text-align:right;color:var(--gold)">${r.mcaAmt ? fmt(r.mcaAmt) : '—'}</td>
+      <td style="text-align:right" class="${diffClass}">${r.diff !== 0 ? (r.diff > 0 ? '+' : '') + fmt(r.diff) : '—'}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── INVESTORS ──────────────────────────────────────────
+async function loadInvestors() {
+  const tbody = document.getElementById('investorsBody');
+  tbody.innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
+
+  const investors = [
+    { name: 'Victor Malakh', sheetId: '1FSsQGlUQzOhAJMpu9MxGKmh0QtKP2jvqk_Re1ICO23Y', tab: 'Optimum' },
+    { name: 'Martin Chera', sheetId: '1UHCNrXic7sb3TjKCwZew42u4Na4D4NuVV5GY0nK8MI0', tab: "Martin's Sheet" },
+  ];
+
+  const rows = [];
+  for (const inv of investors) {
+    if (!inv.sheetId) { rows.push({ ...inv, credits: 0, debits: 0, balance: 0, connected: false }); continue; }
+    try {
+      const range = `${inv.tab}!G1:G4`;
+      const res = await gapi.client.sheets.spreadsheets.values.get({ spreadsheetId: inv.sheetId, range });
+      const vals = res.result.values || [];
+      const credits = parseFloat(String(vals[1]?.[0] || '0').replace(/[$,]/g, '')) || 0;
+      const debits  = parseFloat(String(vals[2]?.[0] || '0').replace(/[$,]/g, '')) || 0;
+      const balance = parseFloat(String(vals[3]?.[0] || '0').replace(/[$,]/g, '')) || 0;
+      rows.push({ ...inv, credits, debits, balance, connected: true });
+    } catch(e) {
+      rows.push({ ...inv, credits: 0, debits: 0, balance: 0, connected: false });
+    }
+  }
+
+  const fmt = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2});
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:500">${r.name}</td>
+      <td style="text-align:right;color:var(--green)">${fmt(r.credits)}</td>
+      <td style="text-align:right;color:var(--red)">${fmt(r.debits)}</td>
+      <td style="text-align:right;font-weight:500" class="${r.balance < 0 ? 'diff-neg' : 'diff-pos'}">${fmt(r.balance)}</td>
+      <td>${r.connected ? '<span class="badge badge-match">✓ Live</span>' : '<span class="badge badge-missing">✗ No Sheet</span>'}</td>
+    </tr>`).join('');
+}
+
+// ── WALLET ENTRY ───────────────────────────────────────
+function setWalletType(type) {
+  walletTxType = type;
+  const d = document.getElementById('typeDebit');
+  const c = document.getElementById('typeCredit');
+  if (type === 'debit') {
+    d.style.opacity = '1'; c.style.opacity = '.4';
+    document.getElementById('walletType').value = 'Syndication';
+  } else {
+    c.style.opacity = '1'; d.style.opacity = '.4';
+    document.getElementById('walletType').value = 'Deposit';
+  }
+  updateWalletPreview();
+}
+
+function updateWalletPreview() {
+  const amt = parseFloat(document.getElementById('walletAmt').value) || 0;
+  const prev = document.getElementById('walletPreview');
+  if (!amt) { prev.style.display = 'none'; return; }
+  const newBal = walletTxType === 'credit' ? walletBalance + amt : walletBalance - amt;
+  const fmt = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2});
+  prev.style.display = 'block';
+  prev.style.color = newBal < 0 ? 'var(--red)' : 'var(--green)';
+  prev.textContent = `New balance will be: ${fmt(newBal)}`;
+}
+
+async function submitWalletTx() {
+  const sheetId = document.getElementById('walletSheetId').value.trim();
+  const tabName = document.getElementById('walletTabName').value.trim();
+  const date    = document.getElementById('walletDate').value;
+  const type    = document.getElementById('walletType').value;
+  const desc    = document.getElementById('walletDesc').value.trim();
+  const amt     = parseFloat(document.getElementById('walletAmt').value);
+
+  if (!sheetId) { showMsg('walletMsg', 'err', '✗ Enter a Sheet ID'); return; }
+  if (!date || !desc || !amt) { showMsg('walletMsg', 'err', '✗ Fill in all fields'); return; }
+
+  const btn = document.getElementById('walletBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>WRITING...';
+
+  try {
+    // Get last row first
+    const range = `${tabName}!A8:G600`;
+    const res = await gapi.client.sheets.spreadsheets.values.get({ spreadsheetId: sheetId, range });
+    const rows = (res.result.values || []).filter(r => r[0]);
+    const nextRow = 8 + rows.length;
+    const lastBal = rows.length > 0 ? parseFloat(String(rows[rows.length-1][6] || '0').replace(/[$,]/g,'')) || 0 : 0;
+    const newBal = walletTxType === 'credit' ? lastBal + amt : lastBal - amt;
+    const [y,m,d] = date.split('-');
+    const fmtDate = `${m}/${d}/${y}`;
+    const credit = walletTxType === 'credit' ? amt : '';
+    const debit  = walletTxType === 'debit'  ? amt : '';
+
+    await gapi.client.sheets.spreadsheets.values.update({
+      spreadsheetId: sheetId, range: `${tabName}!A${nextRow}:G${nextRow}`,
+      valueInputOption: 'USER_ENTERED',
+      resource: { values: [[fmtDate, type, desc, credit, debit, amt, newBal]] }
+    });
+
+    // Update summary
+    const today = new Date();
+    const mm = String(today.getMonth()+1).padStart(2,'0');
+    const dd = String(today.getDate()).padStart(2,'0');
+    let tc = 0, td = 0;
+    rows.forEach(r => {
+      if (r[3]) tc += parseFloat(String(r[3]).replace(/[$,]/g,''))||0;
+      if (r[4]) td += parseFloat(String(r[4]).replace(/[$,]/g,''))||0;
+    });
+    if (walletTxType === 'credit') tc += amt; else td += amt;
+
+    await gapi.client.sheets.spreadsheets.values.batchUpdate({
+      spreadsheetId: sheetId,
+      resource: { valueInputOption: 'USER_ENTERED', data: [
+        { range: `${tabName}!G1`, values: [[`${mm}/${dd}/${today.getFullYear()}`]] },
+        { range: `${tabName}!G2`, values: [[tc]] },
+        { range: `${tabName}!G3`, values: [[td]] },
+        { range: `${tabName}!G4`, values: [[tc - td]] }
+      ]}
+    });
+
+    const fmt = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2});
+    showMsg('walletMsg', 'ok', `✓ Row ${nextRow} added! New balance: ${fmt(newBal)}`);
+    document.getElementById('walletDesc').value = '';
+    document.getElementById('walletAmt').value = '';
+    document.getElementById('walletPreview').style.display = 'none';
+  } catch(e) {
+    showMsg('walletMsg', 'err', '✗ ' + (e.result?.error?.message || e.message));
+  }
+  btn.disabled = false; btn.innerHTML = 'ADD TO SHEET';
+}
+
+// ── TABS ───────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name)?.classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'investors' && googleConnected) loadInvestors();
+}
+
+// ── UTILS ──────────────────────────────────────────────
+function showMsg(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'msg ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : 'wait');
+  el.textContent = msg;
+}
+
+// Save/restore config
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('eljay_cfg');
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      if (s.apiKey)    document.getElementById('apiKey').value = s.apiKey;
+      if (s.funderKey) document.getElementById('funderKey').value = s.funderKey;
+      if (s.oauthClient) document.getElementById('oauthClient').value = s.oauthClient;
+    } catch(e) {}
+  }
+  document.getElementById('walletDate').value = new Date().toISOString().split('T')[0];
+});
+</script>
+
+<script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+<script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+</body>
+</html>
